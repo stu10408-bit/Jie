@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 Birthday Celebration</title>
+<style>
+:root{--pink:#ff7fa7;--purple:#8d78d8;--ink:#493d62}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);
+background:radial-gradient(circle at 15% 15%,#fff 0 5%,transparent 28%),linear-gradient(135deg,#ffe5ef,#eee8ff 55%,#dff5ff);
+display:grid;place-items:center;overflow-x:hidden;padding:28px}
+.card{position:relative;width:min(760px,100%);padding:clamp(28px,6vw,58px);text-align:center;border:1px solid #ffffffb8;border-radius:32px;
+background:#ffffffc9;box-shadow:0 22px 70px #7964a52b;backdrop-filter:blur(12px);overflow:hidden}
+.card:before,.card:after{content:"✦";position:absolute;color:#f6bd55;font-size:34px;opacity:.8}
+.card:before{top:24px;left:28px}.card:after{right:30px;bottom:25px}
+.tag{display:inline-block;padding:8px 16px;border-radius:99px;background:#fce1ec;color:#c14f7b;font-size:13px;letter-spacing:2px}
+h1{font-size:clamp(42px,9vw,76px);line-height:1.08;margin:22px 0 8px;color:#d65f91;text-shadow:2px 3px 0 #fff}
+.year{font-size:clamp(26px,5vw,42px);font-weight:800;letter-spacing:8px;color:var(--purple)}
+.subtitle{font-size:17px;line-height:1.9;margin:18px auto 28px;max-width:490px;color:#716482}
+.cake{font-size:82px;filter:drop-shadow(0 8px 8px #b98aa533);margin:10px 0 4px;animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:24px 0}
+button{border:0;border-radius:999px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.03)}
+.primary{background:linear-gradient(100deg,#f17da6,#a28be9);color:white;box-shadow:0 8px 18px #ba85c544}
+.secondary{background:#fff;color:#806cb9;border:1px solid #e4dafa}
+.note{font-size:12px;color:#978ba8;margin-top:15px}
+.message{margin:26px auto 0;padding:18px 20px;max-width:520px;border-radius:18px;background:#fff8fc;border:1px dashed #efb6ce;font-size:16px;line-height:1.9}
+.sparkle{position:fixed;pointer-events:none;opacity:.55;color:white;font-size:22px;animation:drift 8s linear infinite}
+@keyframes drift{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-15vh) rotate(260deg)}}
+footer{margin-top:25px;font-size:12px;color:#a095b0;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="sparkle" style="left:8%;animation-delay:-2s">✧</div>
+<div class="sparkle" style="left:23%;animation-delay:-6s">✦</div>
+<div class="sparkle" style="left:78%;animation-delay:-4s">✧</div>
+<div class="sparkle" style="left:92%;animation-delay:-1s">✦</div>
+<main class="card">
+  <span class="tag">A SPECIAL DAY JUST FOR YOU</span>
+  <h1>生日快樂！</h1>
+  <div class="year">2027</div>
+  <div class="cake" aria-label="生日蛋糕">🎂</div>
+  <p class="subtitle">願新的一歲，裝滿喜歡的事、溫柔的相遇，<br>還有每一個值得期待的小小奇蹟。</p>
+  <div class="controls">
+    <button class="primary" id="play">♫ 播放鋼琴版生日快樂</button>
+    <button class="secondary" id="stop">■ 停止音樂</button>
+  </div>
+  <div class="message">把今天的願望交給星星，<br>願你所期待的，都慢慢來到身邊。<br><strong>Have a wonderful birthday!</strong></div>
+  <p class="note">點擊播放即可聆聽簡單鋼琴旋律；首次播放需由你手動啟動。</p>
+  <footer>MADE WITH ♡ · 2027</footer>
+</main>
+<script>
+let audioCtx=null, active=[];
+const melody=[
+ [392,.35],[392,.35],[440,.7],[392,.7],[523,.7],[494,1.2],
+ [392,.35],[392,.35],[440,.7],[392,.7],[587,.7],[523,1.2],
+ [392,.35],[392,.35],[784,.7],[659,.7],[523,.7],[494,.7],[440,1.2],
+ [698,.35],[698,.35],[659,.7],[523,.7],[587,.7],[523,1.3]
+];
+function stopSong(){active.forEach(id=>clearTimeout(id));active=[];if(audioCtx){audioCtx.close();audioCtx=null}}
+function playSong(){
+ stopSong();audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ let t=audioCtx.currentTime+.12;
+ melody.forEach(([freq,dur])=>{
+   const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+   osc.type="sine";osc.frequency.value=freq;
+   gain.gain.setValueAtTime(.0001,t);
+   gain.gain.exponentialRampToValueAtTime(.18,t+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+dur*.88);
+   osc.connect(gain);gain.connect(audioCtx.destination);
+   osc.start(t);osc.stop(t+dur);
+   t+=dur+.06;
+ });
+ const timeout=setTimeout(()=>{if(audioCtx){audioCtx.close();audioCtx=null}},(t-audioCtx.currentTime)*1000+300);
+ active.push(timeout);
+}
+document.getElementById("play").addEventListener("click",playSong);
+document.getElementById("stop").addEventListener("click",stopSong);
+</script>
+</body>
+</html>
